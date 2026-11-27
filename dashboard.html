@@ -76,12 +76,23 @@
    
     <!-- ================= LAUNDRY INLINE VIEW ================= -->
     <div id="laundry-view" class="hidden p-4 max-w-4xl mx-auto space-y-5 fade-in">
+      
+      <!-- NEW: PUSH NOTIFICATION BUTTON -->
+      <div id="push-alert-container" class="bg-slate-800 border border-blue-500/30 p-4 rounded-2xl flex justify-between items-center mb-2 shadow-lg">
+          <div>
+              <h3 class="text-white font-bold text-sm">Phone Alarms</h3>
+              <p class="text-[10px] text-slate-400">Allow vibrating alerts for new orders.</p>
+          </div>
+          <button onclick="requestNotificationPermission()" id="push-btn" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-2 px-4 rounded-xl shadow-md transition">Enable Alarms</button>
+      </div>
+
       <div class="flex justify-center mb-2">
           <div class="bg-slate-800 p-1 rounded-full flex w-full max-w-xs relative shadow-inner">
               <button onclick="switchLaundryTab('valet')" id="btn-tab-valet" class="flex-1 py-2 text-sm font-bold text-white bg-blue-600 rounded-full shadow-md z-10 transition-colors">Guest Valet</button>
               <button onclick="switchLaundryTab('linens')" id="btn-tab-linens" class="flex-1 py-2 text-sm font-bold text-slate-400 rounded-full z-10 transition-colors">Hotel Linens</button>
           </div>
       </div>
+
       <div id="valet-view" class="space-y-4">
           <div class="grid grid-cols-3 gap-2">
               <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 text-center"><p id="stat-urgent" class="text-2xl font-black text-white">0</p><p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Urgent</p></div>
@@ -634,8 +645,8 @@
       const { data: orders } = await query.order('created_at', { ascending: false });
 
       if (!orders || orders.length === 0) {
-        list.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">No ${currentLaundryFilter.toLowerCase()} orders.</p>`;
-        return;
+          list.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">No ${currentLaundryFilter.toLowerCase()} orders.</p>`;
+          return;
       }
 
       let filteredOrders = orders.filter(o => o.room_number.toLowerCase().includes(searchVal));
@@ -644,6 +655,10 @@
           list.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">No orders matching "${searchVal}".</p>`;
           return;
       }
+
+      // FETCH CHECKOUT DATA FOR BADGES
+      const { data: bookings } = await db.from('bookings').select('room_id, expected_check_out, rooms(room_number)').eq('status', 'Checked In');
+      const today = new Date().toISOString().split('T')[0];
 
       list.innerHTML = filteredOrders.map(order => {
         let itemsHtml = '';
@@ -687,6 +702,19 @@
           actionButtonHtml = `<button onclick="updateLaundryStatus('${order.id}', '${nextStatus}')" class="w-full ${primaryBtnClass} font-bold py-2 rounded-xl text-xs transition active:scale-95 flex items-center justify-center gap-2 mt-3"><i data-lucide="${iconName}" class="w-4 h-4"></i> ${btnText}</button>`;
         }
 
+        // CHECKOUT WARNING LOGIC
+        let checkoutWarning = '';
+        const guestBooking = bookings?.find(b => b.room_number === order.room_number);
+        if(guestBooking) {
+            const isToday = guestBooking.expected_check_out === today;
+            const isOverdue = guestBooking.expected_check_out < today;
+            if(isToday) {
+                checkoutWarning = `<div class="mt-2 bg-orange-500/20 border border-orange-500/30 p-2 rounded-lg flex items-center gap-2"><i data-lucide="alert-circle" class="w-4 h-4 text-orange-400"></i><span class="text-[10px] font-bold text-orange-400">Guest is checking out TODAY</span></div>`;
+            } else if(isOverdue) {
+                checkoutWarning = `<div class="mt-2 bg-red-500/20 border border-red-500/30 p-2 rounded-lg flex items-center gap-2"><i data-lucide="alert-triangle" class="w-4 h-4 text-red-400"></i><span class="text-[10px] font-bold text-red-400">Guest checkout is OVERDUE</span></div>`;
+            }
+        }
+
         return `
           <div class="bg-slate-800 border border-slate-700 rounded-2xl p-4 shadow-lg flex flex-col fade-in relative overflow-hidden ${extraStyles}">
             
@@ -702,13 +730,16 @@
                 <span class="text-slate-500 font-bold">Items (${itemCount}):</span> ${itemsHtml}
             </div>
 
-            <div class="flex justify-between items-center border-t border-slate-700/50 pt-2 mt-auto">
+            ${checkoutWarning}
+
+            <div class="flex justify-between items-center border-t border-slate-700/50 pt-2 mt-3">
                 <div>
                     <p class="text-[10px] text-slate-500 font-bold">Placed: <span class="text-slate-400">${dateStr} @ ${timeStr}</span></p>
                     <p class="text-[10px] text-slate-500 font-bold">Bill: <span class="text-emerald-400">₦${Number(order.total_amount).toLocaleString()}</span></p>
                 </div>
                 ${actionButtonHtml}
             </div>
+
           </div>
         `;
       }).join('');
@@ -720,6 +751,39 @@
       await db.from('guest_orders').update({ status: newStatus }).eq('id', orderId);
       loadLaundryOrders();
       loadLaundryStats();
+    }
+
+    // ==========================================
+    // PUSH NOTIFICATION LOGIC
+    // ==========================================
+    async function requestNotificationPermission() {
+        if (!('Notification' in window)) {
+            alert("This browser does not support desktop notifications.");
+            return;
+        }
+        
+        const permission = await Notification.requestPermission();
+        const btn = document.getElementById('push-btn');
+        
+        if (permission === 'granted') {
+            btn.textContent = "Alarms Enabled ✅";
+            btn.className = "bg-emerald-600 text-white text-xs font-bold py-2 px-4 rounded-xl shadow-md transition";
+            
+            // Register for background push
+            if ('serviceWorker' in navigator && 'PushManager' in window) {
+                try {
+                    const registration = await navigator.serviceWorker.ready;
+                    // This is where you would normally subscribe to a push server.
+                    // For this app, we are using the Notification API directly for local alerts.
+                    new Notification("Vicnos HotelStack", {
+                        body: "Phone Alarms are now enabled!",
+                        icon: 'https://yphhfnbzgexwkzaoiokf.supabase.co/storage/v1/object/public/assets/icon-192.png'
+                    });
+                } catch(e) { console.log(e); }
+            }
+        } else {
+            alert("Alarms blocked. Please allow notifications in your phone settings.");
+        }
     }
 
     // ==========================================
