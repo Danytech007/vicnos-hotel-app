@@ -149,8 +149,6 @@
             <span class="text-[10px] font-semibold text-gray-600 text-center leading-tight">Track<br>Order</span>
           </a>
 
-          <!-- Removed My Bill from grid (Handled in nav) -->
-
           <a href="inside-life.html" id="link-local-hub" class="flex flex-col items-center gap-2 active:scale-95 transition-transform">
             <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center shadow-sm border border-blue-100">
               <i data-lucide="compass" class="w-6 h-6 text-blue-600"></i>
@@ -170,6 +168,14 @@
               <i data-lucide="sparkles" class="w-6 h-6 text-teal-600"></i>
             </div>
             <span class="text-[10px] font-semibold text-gray-600 text-center leading-tight">House<br>Keeping</span>
+          </a>
+
+          <!-- NEW: LAUNDRY BUTTON -->
+          <a href="#" onclick="openLaundryModal()" class="flex flex-col items-center gap-2 active:scale-95 transition-transform">
+            <div class="w-14 h-14 bg-cyan-50 rounded-2xl flex items-center justify-center shadow-sm border border-cyan-100">
+              <i data-lucide="shirt" class="w-6 h-6 text-cyan-600"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-gray-600 text-center leading-tight">Laundry<br>Service</span>
           </a>
 
           <a href="upgrade-room.html" id="link-upgrade" class="flex flex-col items-center gap-2 active:scale-95 transition-transform">
@@ -277,6 +283,42 @@
     </div>
   </div>
 
+  <!-- NEW: LAUNDRY MODAL -->
+  <div id="laundry-modal" class="fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm hidden flex-col justify-end">
+    <div class="bg-white w-full max-w-md mx-auto rounded-t-3xl p-6 pb-safe h-[85vh] flex flex-col fade-in">
+      
+      <div class="flex justify-between items-center border-b pb-4 mb-4 shrink-0">
+        <div>
+            <h2 class="text-xl font-bold text-gray-800">Laundry Service</h2>
+            <p class="text-xs text-gray-500 mt-1">Select items. We'll wash, dry, and fold.</p>
+        </div>
+        <button onclick="closeLaundryModal()" class="bg-gray-100 p-2 rounded-full active:scale-95"><i data-lucide="x" class="w-5 h-5 text-gray-600"></i></button>
+      </div>
+
+      <!-- Scrollable Items List -->
+      <div class="overflow-y-auto hide-scroll flex-1 space-y-3 pb-4" id="guest-laundry-items">
+        <p class="text-center text-gray-400 text-sm py-8 animate-pulse">Loading price list...</p>
+      </div>
+
+      <!-- Special Notes -->
+      <div class="shrink-0 mb-3">
+          <input type="text" id="guest-laundry-notes" placeholder="Special instructions (e.g. Starch collar)" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-xl outline-none focus:border-blue-500 text-sm">
+      </div>
+
+      <!-- Checkout Footer -->
+      <div class="shrink-0 pt-3 border-t flex justify-between items-center mb-2">
+        <div>
+            <p class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Total (Charged to Room)</p>
+            <p id="guest-laundry-total" class="text-2xl font-black text-blue-600">₦0</p>
+        </div>
+        <button onclick="submitGuestLaundry()" id="guest-laundry-submit-btn" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg shadow-blue-500/20 transition flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5"></i> Send Request
+        </button>
+      </div>
+
+    </div>
+  </div>
+
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.log(err)));
@@ -289,6 +331,8 @@
     lucide.createIcons();
 
     let guestSession = null;
+    let guestLaundryServices = [];
+    let guestLaundryCart = {};
 
     async function authenticateGuest() {
         let savedGuest = localStorage.getItem('vicnos_guest_session');
@@ -381,7 +425,7 @@
                 if (req.department === 'Housekeeping') icon = 'sparkles';
                 if (req.department === 'Kitchen') icon = 'utensils';
                 if (req.department === 'Bar') icon = 'wine';
-                if (req.department === 'Porter Request') icon = 'luggage';
+                if (req.department === 'Laundry') icon = 'shirt';
 
                 return `
                     <a href="track-order.html?room=${guestSession.room_number}" class="min-w-[130px] bg-white border border-blue-100 rounded-xl p-3 shadow-sm flex flex-col gap-1 fade-in active:scale-95 transition">
@@ -513,6 +557,124 @@
             status: 'Active'
         });
         alert("Emergency alert sent! Security is on the way.");
+    }
+
+    // --- LAUNDRY LOGIC ---
+    async function openLaundryModal() {
+        document.getElementById('laundry-modal').classList.remove('hidden');
+        document.getElementById('laundry-modal').classList.add('flex');
+        document.getElementById('guest-laundry-notes').value = '';
+        guestLaundryCart = {};
+        await loadGuestLaundryServices();
+    }
+
+    function closeLaundryModal() {
+        document.getElementById('laundry-modal').classList.add('hidden');
+        document.getElementById('laundry-modal').classList.remove('flex');
+    }
+
+    async function loadGuestLaundryServices() {
+        const list = document.getElementById('guest-laundry-items');
+        const { data: services } = await db.from('laundry_services').select('*').eq('is_active', true).order('item_name');
+        
+        if(!services || services.length === 0) {
+            list.innerHTML = '<p class="text-center text-gray-500 py-6">Laundry service is currently unavailable.</p>';
+            return;
+        }
+
+        guestLaundryServices = services;
+
+        list.innerHTML = services.map(s => `
+            <div class="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-100">
+                <div>
+                    <p class="font-bold text-gray-800 text-sm">${s.item_name}</p>
+                    <p class="text-xs text-blue-600 font-bold">₦${Number(s.price).toLocaleString()}</p>
+                </div>
+                <div class="flex items-center gap-3 bg-white rounded-lg p-1 border border-gray-200">
+                    <button onclick="updateGuestLaundryQty('${s.id}', -1)" class="w-8 h-8 rounded-md text-gray-500 hover:bg-gray-100 flex items-center justify-center transition"><i data-lucide="minus" class="w-4 h-4"></i></button>
+                    <span id="qty-${s.id}" class="font-bold text-gray-800 w-4 text-center">0</span>
+                    <button onclick="updateGuestLaundryQty('${s.id}', 1)" class="w-8 h-8 rounded-md text-gray-500 hover:bg-gray-100 flex items-center justify-center transition"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        `).join('');
+        lucide.createIcons();
+        calcGuestLaundryTotal();
+    }
+
+    function updateGuestLaundryQty(itemId, change) {
+        if(!guestLaundryCart[itemId]) guestLaundryCart[itemId] = 0;
+        guestLaundryCart[itemId] += change;
+        if(guestLaundryCart[itemId] < 0) guestLaundryCart[itemId] = 0;
+        
+        document.getElementById(`qty-${itemId}`).textContent = guestLaundryCart[itemId];
+        calcGuestLaundryTotal();
+    }
+
+    function calcGuestLaundryTotal() {
+        let total = 0;
+        Object.keys(guestLaundryCart).forEach(id => {
+            const qty = guestLaundryCart[id];
+            if(qty > 0) {
+                const service = guestLaundryServices.find(s => s.id === id);
+                if(service) total += Number(service.price) * qty;
+            }
+        });
+        document.getElementById('guest-laundry-total').textContent = '₦' + total.toLocaleString();
+    }
+
+    async function submitGuestLaundry() {
+        const notes = document.getElementById('guest-laundry-notes').value;
+        let items = [];
+        let total = 0;
+
+        Object.keys(guestLaundryCart).forEach(id => {
+            const qty = guestLaundryCart[id];
+            if(qty > 0) {
+                const service = guestLaundryServices.find(s => s.id === id);
+                if(service) {
+                    items.push({ name: service.item_name, quantity: qty, price: service.price });
+                    total += Number(service.price) * qty;
+                }
+            }
+        });
+
+        if(items.length === 0) return alert("Please select at least one item.");
+
+        const btn = document.getElementById('guest-laundry-submit-btn');
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i> Sending...`; 
+        btn.disabled = true;
+
+        try {
+            // 1. Insert into guest_orders
+            await db.from('guest_orders').insert({
+                room_number: guestSession.room_number,
+                booking_id: guestSession.booking_id,
+                department: 'Laundry',
+                items: items,
+                total_amount: total,
+                status: 'Pending',
+                payment_method: 'Charge_to_Room'
+            });
+
+            // 2. Charge to Folio
+            const description = items.map(i => `${i.quantity}x ${i.name}`).join(', ') + (notes ? ` (${notes})` : '');
+            await db.from('folio_charges').insert({
+                booking_id: guestSession.booking_id,
+                department: 'Laundry',
+                description: description,
+                amount: total
+            });
+
+            alert("Laundry request sent! We will pick it up shortly.");
+            closeLaundryModal();
+            loadActiveRequests(); // Refresh the top bar
+
+        } catch (err) {
+            alert("Error: " + err.message);
+        } finally {
+            btn.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5"></i> Send Request`;
+            btn.disabled = false;
+        }
     }
 
     authenticateGuest();
