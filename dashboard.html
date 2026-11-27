@@ -51,10 +51,6 @@
     body.standard-theme #user-role-display { color: #cbd5e1 !important; }
     body.standard-theme #admin-name { color: #fbbf24 !important; }
     body.standard-theme #duty-title { color: #94a3b8 !important; }
-
-    /* Custom Toggle Switch */
-    .toggle-checkbox:checked { right: 0; border-color: #3b82f6; }
-    .toggle-checkbox:checked + .toggle-label { background-color: #3b82f6; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -78,70 +74,35 @@
 
   <main id="main-content" class="flex-grow w-full mx-auto pb-12 pt-4">
    
-    <!-- ================= LAUNDRY INLINE VIEW (NEW PREMIUM UI) ================= -->
+    <!-- ================= LAUNDRY INLINE VIEW ================= -->
     <div id="laundry-view" class="hidden p-4 max-w-4xl mx-auto space-y-5 fade-in">
-      
-      <!-- Top Toggle -->
       <div class="flex justify-center mb-2">
           <div class="bg-slate-800 p-1 rounded-full flex w-full max-w-xs relative shadow-inner">
               <button onclick="switchLaundryTab('valet')" id="btn-tab-valet" class="flex-1 py-2 text-sm font-bold text-white bg-blue-600 rounded-full shadow-md z-10 transition-colors">Guest Valet</button>
               <button onclick="switchLaundryTab('linens')" id="btn-tab-linens" class="flex-1 py-2 text-sm font-bold text-slate-400 rounded-full z-10 transition-colors">Hotel Linens</button>
           </div>
       </div>
-
-      <!-- GUEST VALET VIEW -->
       <div id="valet-view" class="space-y-4">
-          <!-- Stats Row -->
           <div class="grid grid-cols-3 gap-2">
-              <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 text-center">
-                  <p id="stat-urgent" class="text-2xl font-black text-white">0</p>
-                  <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Urgent</p>
-              </div>
-              <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 text-center">
-                  <p id="stat-process" class="text-2xl font-black text-white">0</p>
-                  <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">In Process</p>
-              </div>
-              <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 text-center">
-                  <p id="stat-revenue" class="text-lg font-black text-emerald-400 mt-1">₦0</p>
-                  <p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Today</p>
-              </div>
+              <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 text-center"><p id="stat-urgent" class="text-2xl font-black text-white">0</p><p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Urgent</p></div>
+              <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 text-center"><p id="stat-process" class="text-2xl font-black text-white">0</p><p class="text-[10px] text-slate-400 font-bold uppercase mt-1">In Process</p></div>
+              <div class="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 text-center"><p id="stat-revenue" class="text-lg font-black text-emerald-400 mt-1">₦0</p><p class="text-[10px] text-slate-400 font-bold uppercase mt-1">Today</p></div>
           </div>
-
-          <!-- Search & New Order -->
           <div class="flex gap-2">
-              <div class="relative flex-1">
-                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-4"></i>
-                  <input type="text" id="laundry-search" onkeyup="loadLaundryOrders()" placeholder="Search Room / Guest / Ticket" class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-white text-sm outline-none focus:border-blue-500">
-              </div>
-              <button onclick="openLaundryModal()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 rounded-xl shadow-lg flex items-center gap-2 transition">
-                  <i data-lucide="plus" class="w-4 h-4"></i> New
-              </button>
+              <div class="relative flex-1"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-4"></i><input type="text" id="laundry-search" onkeyup="loadLaundryOrders()" placeholder="Search Room / Guest / Ticket" class="w-full bg-slate-800 border border-slate-700 rounded-xl py-3 pl-11 pr-4 text-white text-sm outline-none focus:border-blue-500"></div>
+              <button onclick="openLaundryModal()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 rounded-xl shadow-lg flex items-center gap-2 transition"><i data-lucide="plus" class="w-4 h-4"></i> New</button>
           </div>
-
-          <!-- Tabs -->
           <div class="flex gap-4 border-b border-slate-700 pb-2 overflow-x-auto hide-scroll">
               <button onclick="filterLaundry('Active', this)" id="tab-active" class="text-sm font-bold text-white border-b-2 border-blue-500 pb-2 whitespace-nowrap">Active</button>
               <button onclick="filterLaundry('Ready', this)" id="tab-ready" class="text-sm font-bold text-slate-400 hover:text-white pb-2 whitespace-nowrap">Ready</button>
               <button onclick="filterLaundry('Completed', this)" id="tab-completed" class="text-sm font-bold text-slate-400 hover:text-white pb-2 whitespace-nowrap">Delivered</button>
           </div>
-
-          <!-- Orders List -->
-          <div id="laundry-orders-list" class="space-y-3">
-              <p class="text-center text-slate-400 text-sm py-8 animate-pulse">Loading orders...</p>
-          </div>
+          <div id="laundry-orders-list" class="space-y-3"><p class="text-center text-slate-400 text-sm py-8 animate-pulse">Loading orders...</p></div>
       </div>
-
-      <!-- HOTEL LINENS VIEW -->
       <div id="linens-view" class="hidden space-y-4">
-          <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 mb-4">
-              <h3 class="text-white font-bold text-sm mb-1">Hotel Linen Inventory</h3>
-              <p class="text-xs text-slate-400">Track clean vs dirty linens. Update counts below.</p>
-          </div>
-          <div id="linens-list" class="grid grid-cols-2 gap-3">
-              <p class="col-span-full text-center text-slate-400 text-sm py-8 animate-pulse">Loading inventory...</p>
-          </div>
+          <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 mb-4"><h3 class="text-white font-bold text-sm mb-1">Hotel Linen Inventory</h3><p class="text-xs text-slate-400">Track clean vs dirty linens. Update counts below.</p></div>
+          <div id="linens-list" class="grid grid-cols-2 gap-3"><p class="col-span-full text-center text-slate-400 text-sm py-8 animate-pulse">Loading inventory...</p></div>
       </div>
-
     </div>
 
     <!-- ================= HOUSEKEEPING INLINE VIEW ================= -->
@@ -166,69 +127,211 @@
 
     <!-- ================= RECEPTIONIST VIEW ================= -->
     <div id="receptionist-view" class="hidden p-4 max-w-7xl mx-auto space-y-6">
-      <!-- ... (Receptionist code stays exactly the same) ... -->
+      <div id="live-upgrade-alert" class="hidden bg-red-600 text-white p-4 rounded-xl shadow-lg fade-in flex justify-between items-center blink-alert cursor-pointer" onclick="openGuestOrdersModal()">
+        <div class="flex items-center gap-3"><i data-lucide="bell-ring" class="w-6 h-6 animate-bounce"></i><div><h3 class="font-bold text-sm">URGENT: New Order / Guest Request!</h3><p id="live-upgrade-text" class="text-red-100 text-xs mt-1 font-medium">Click to view and process.</p></div></div><i data-lucide="chevron-right" class="w-6 h-6"></i>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-4 fade-in">
+        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between"><div><p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1">Available</p><p id="stat-available" class="text-2xl font-black text-emerald-600">0</p></div><div class="bg-emerald-50 p-2 rounded-full"><i data-lucide="door-open" class="w-5 h-5 text-emerald-600"></i></div></div>
+        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between"><div><p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1">Occupied</p><p id="stat-occupied" class="text-2xl font-black text-blue-600">0</p></div><div class="bg-blue-50 p-2 rounded-full"><i data-lucide="users" class="w-5 h-5 text-blue-600"></i></div></div>
+        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between"><div><p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1">Reserved</p><p id="stat-reserved" class="text-2xl font-black text-purple-600">0</p></div><div class="bg-purple-50 p-2 rounded-full"><i data-lucide="calendar-check" class="w-5 h-5 text-purple-600"></i></div></div>
+        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between"><div><p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1">Dirty</p><p id="stat-dirty" class="text-2xl font-black text-amber-500">0</p></div><div class="bg-amber-50 p-2 rounded-full"><i data-lucide="sparkles" class="w-5 h-5 text-amber-500"></i></div></div>
+        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between"><div><p class="text-[10px] text-gray-500 font-bold uppercase tracking-wider mb-1">Maintenance</p><p id="stat-maintenance" class="text-2xl font-black text-red-600">0</p></div><div class="bg-red-50 p-2 rounded-full"><i data-lucide="wrench" class="w-5 h-5 text-red-600"></i></div></div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-7 gap-3 fade-in">
+        <a href="./checkin.html" class="bg-slate-900 text-white p-3 rounded-xl flex items-center justify-center gap-2 font-bold shadow-lg active:scale-95 transition text-sm"><i data-lucide="log-in" class="w-4 h-4"></i> Check-In</a>
+        <a href="./checkout.html" class="bg-orange-600 text-white p-3 rounded-xl flex items-center justify-center gap-2 font-bold shadow-lg active:scale-95 transition text-sm"><i data-lucide="log-out" class="w-4 h-4"></i> Check-Out</a>
+        <a href="./guest-history.html" class="bg-white border border-gray-200 text-gray-800 p-3 rounded-xl flex items-center justify-center gap-2 font-bold shadow-sm active:scale-95 transition hover:bg-gray-50 text-sm"><i data-lucide="users" class="w-4 h-4 text-indigo-500"></i> Directory</a>
+        <a href="./qr-code.html" class="bg-white border border-gray-200 text-gray-800 p-3 rounded-xl flex items-center justify-center gap-2 font-bold shadow-sm active:scale-95 transition hover:bg-gray-50 text-sm"><i data-lucide="qr-code" class="w-4 h-4 text-purple-500"></i> QR Codes</a>
+        <a href="./pos.html?dept=Minimart" id="recep-orders-btn" class="bg-white border border-gray-200 text-gray-800 p-3 rounded-xl flex items-center justify-center gap-2 font-bold shadow-sm active:scale-95 transition hover:bg-gray-50 text-sm relative"><i data-lucide="shopping-cart" class="w-4 h-4 text-teal-600"></i> Minimart POS <span id="recep-dot" class="hidden absolute top-1 right-1 w-3 h-3 bg-red-500 border-2 border-white rounded-full animate-pulse"></span></a>
+        <a href="./maintenance.html" class="bg-white border border-gray-200 text-gray-800 p-3 rounded-xl flex items-center justify-center gap-2 font-bold shadow-sm active:scale-95 transition hover:bg-gray-50 text-sm"><i data-lucide="wrench" class="w-4 h-4 text-red-500"></i> Maintenance</a>
+        <a href="./internal-chat.html" class="bg-white border border-gray-200 text-gray-800 p-3 rounded-xl flex items-center justify-center gap-2 font-bold shadow-sm active:scale-95 transition hover:bg-gray-50 text-sm"><i data-lucide="message-square" class="w-4 h-4 text-emerald-500"></i> Staff Chat</a>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 fade-in">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-4"><div><h2 class="text-xl font-bold text-gray-800">Room Status & Key Cards</h2><p class="text-xs text-gray-500 mt-1">Click any room to manage Door, Reservation, or Check-in.</p></div><button onclick="loadReceptionistData()" class="text-sm text-blue-600 font-bold flex items-center gap-1 hover:text-blue-800"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh</button></div>
+          <div class="flex gap-2 overflow-x-auto hide-scroll mb-4 pb-1">
+            <button onclick="filterRooms('All', this)" class="filter-btn active px-4 py-2 rounded-lg text-xs font-bold border border-gray-200 whitespace-nowrap transition">All Rooms</button>
+            <button onclick="filterRooms('Available', this)" class="filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-white text-gray-700 border border-gray-200 whitespace-nowrap transition">Available</button>
+            <button onclick="filterRooms('Occupied', this)" class="filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-white text-gray-700 border border-gray-200 whitespace-nowrap transition">Occupied</button>
+            <button onclick="filterRooms('Reserved', this)" class="filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-white text-gray-700 border border-gray-200 whitespace-nowrap transition">Reserved</button>
+            <button onclick="filterRooms('Dirty', this)" class="filter-btn px-4 py-2 rounded-lg text-xs font-bold bg-white text-gray-700 border border-gray-200 whitespace-nowrap transition">Dirty</button>
+          </div>
+          <div id="room-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4"><p class="text-gray-500 text-sm animate-pulse">Loading rooms...</p></div>
+        </div>
+        <div class="fade-in space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2 border-b pb-2"><i data-lucide="plane-landing" class="w-4 h-4 text-blue-500"></i> Arrivals Today</h3><div id="arrivals-list" class="space-y-3"><p class="text-xs text-gray-500">Loading...</p></div></div>
+          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm"><h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2 border-b pb-2"><i data-lucide="plane-takeoff" class="w-4 h-4 text-orange-500"></i> Departures Today</h3><div id="departures-list" class="space-y-3"><p class="text-xs text-gray-500">Loading...</p></div></div>
+        </div>
+      </div>
     </div>
 
     <!-- ================= DARK MODE VIEW (F&B STAFF) ================= -->
     <div id="dark-ops-view" class="hidden p-4 max-w-6xl mx-auto space-y-6 mt-2">
-      <!-- ... (F&B code stays exactly the same) ... -->
+      <div id="low-stock-banner" class="hidden bg-amber-500 text-black p-4 rounded-2xl shadow-lg flex items-start gap-3 fade-in">
+        <div class="bg-black/10 p-2 rounded-full flex-shrink-0"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
+        <div class="flex-1"><h3 class="font-black text-sm uppercase tracking-wide">Low Stock Alert!</h3><p id="low-stock-items" class="text-xs font-bold mt-1">Loading items...</p></div>
+      </div>
+      <div id="dashboard-live-orders" class="hidden fade-in">
+        <div class="glass-card p-5 rounded-2xl border border-slate-700/50">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-700/50 pb-2">
+                <h3 class="font-bold text-white flex items-center gap-2"><i data-lucide="bell" class="w-5 h-5 text-amber-400"></i> Active Orders Queue</h3>
+                <button onclick="loadLiveDashboardOrders()" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-3 py-1.5 rounded-lg"><i data-lucide="refresh-cw" class="w-4 h-4 inline mr-1"></i> Refresh</button>
+            </div>
+            <div id="dashboard-orders-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"><p class="text-sm text-slate-400 col-span-full text-center py-6">Loading active orders...</p></div>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 fade-in mt-6">
+        <div class="glass-card p-5 rounded-2xl flex flex-col justify-between"><p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Total Sales Today</p><p id="ops-total-sales" class="text-2xl font-black gold-text">₦0</p></div>
+        <div class="glass-card p-5 rounded-2xl flex flex-col justify-between"><p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Room Credits</p><p id="ops-credit-sales" class="text-2xl font-black text-amber-400">₦0</p></div>
+        <div class="glass-card p-5 rounded-2xl flex flex-col justify-between"><p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-1">Cash to Remit</p><p id="ops-cash-sales" class="text-2xl font-black text-emerald-400">₦0</p></div>
+        <div class="glass-card p-5 rounded-2xl flex flex-col justify-between bg-gradient-to-br from-indigo-500/20 to-transparent border-indigo-500/30"><p class="text-[10px] text-indigo-300 uppercase font-bold tracking-wider mb-1">Shift Status</p><p id="ops-shift-status" class="text-lg font-bold text-white">No Active Shift</p></div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 fade-in" id="ops-action-buttons"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 fade-in mt-6">
+        <div class="glass-card p-5 rounded-2xl"><div class="flex justify-between items-center mb-4 border-b border-slate-700/50 pb-2"><h3 id="ops-bills-title" class="font-bold text-white flex items-center gap-2"><i data-lucide="receipt" class="w-5 h-5 text-amber-400"></i> Room Bills (Checkout Due)</h3></div><div id="ops-room-bills-list" class="space-y-3 max-h-60 overflow-y-auto hide-scroll"><p class="text-xs text-slate-400">Checking for pending bills...</p></div></div>
+        <div class="glass-card p-5 rounded-2xl flex flex-col justify-center items-center text-center"><div class="bg-amber-500/20 p-4 rounded-full mb-3 text-amber-400"><i data-lucide="package-plus" class="w-8 h-8"></i></div><h3 class="font-bold text-white mb-2">Received New Stock?</h3><p class="text-xs text-slate-400 mb-4 max-w-xs">Add new packs or restock existing items. This will be sent to the Manager for approval.</p><a id="ops-stock-request-link" href="#" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 px-6 rounded-lg transition">Request Stock</a></div>
+      </div>
     </div>
 
     <!-- ================= STANDARD VIEW ================= -->
     <div id="standard-view" class="hidden text-slate-200 p-4 min-h-screen bg-slate-900">
-      <!-- ... (Standard code stays exactly the same) ... -->
+      <div class="bg-slate-800/40 backdrop-blur-md rounded-3xl p-5 border border-slate-700/50 shadow-lg flex justify-between items-center relative overflow-hidden mb-8 mt-4">
+        <div class="relative z-10"><p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">User Profile</p><h2 id="std-admin-name" class="text-2xl font-bold text-white">Loading... 👋</h2></div>
+        <span id="std-role-badge" class="relative z-10 bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-bold px-3 py-1.5 rounded-lg tracking-wide shadow-sm">ROLE</span>
+      </div>
+      <div id="accountant-quick-view" class="hidden mb-8 space-y-6">
+        <div class="bg-slate-800/40 backdrop-blur-md p-5 rounded-3xl border border-slate-700/50">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-700 pb-2">
+              <h2 class="font-bold text-white flex items-center gap-2"><i data-lucide="door-open" class="w-5 h-5 text-orange-400"></i> Live Room State (Front Desk Oversight)</h2>
+              <button onclick="loadLiveRoomsDash()" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-3 py-1.5 rounded-lg"><i data-lucide="refresh-cw" class="w-4 h-4 inline mr-1"></i> Refresh</button>
+            </div>
+            <div id="dash-live-rooms-list" class="grid grid-cols-2 md:grid-cols-4 gap-3"><p class="col-span-full text-center text-slate-500 text-sm animate-pulse">Loading live room data...</p></div>
+        </div>
+        <div class="bg-slate-800/40 backdrop-blur-md p-5 rounded-3xl border border-slate-700/50">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 border-b border-slate-700 pb-2 gap-2">
+              <h2 class="font-bold text-white flex items-center gap-2"><i data-lucide="search" class="w-5 h-5 text-indigo-400"></i> Search Night Audits</h2>
+              <input type="date" id="dash-audit-search-date" onchange="loadSpecificAuditDash()" class="bg-slate-900 border border-slate-600 p-2 rounded-lg text-white outline-none text-sm">
+            </div>
+            <div id="dash-specific-audit-result" class="space-y-4"><p class="text-center text-slate-500 text-sm py-4">Select a date above to pull the Manager's closed report.</p></div>
+        </div>
+      </div>
+      <div id="std-operations-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 gap-4 pb-8"></div>
     </div>
 
   </main>
 
+  <!-- MODALS -->
   <!-- NEW LAUNDRY ORDER MODAL -->
   <div id="laundry-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-end md:items-center justify-center z-[100] p-0 md:p-4">
     <div class="bg-slate-800 w-full max-w-lg rounded-t-[2rem] md:rounded-3xl p-6 shadow-2xl border border-slate-700 max-h-[90vh] flex flex-col">
-      
       <div class="flex justify-between items-center mb-4 shrink-0">
         <h2 class="text-xl font-bold text-white">New Laundry Order</h2>
         <button onclick="closeLaundryModal()" class="bg-slate-700 p-2 rounded-full text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-
       <div class="overflow-y-auto hide-scroll space-y-5 pb-4">
         <div>
           <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Guest Room</label>
-          <select id="laundry-room" class="w-full bg-slate-900 border border-slate-600 p-4 rounded-xl text-white outline-none focus:border-blue-500 font-bold text-lg appearance-none">
-            <option value="">-- Select Room --</option>
-          </select>
+          <select id="laundry-room" class="w-full bg-slate-900 border border-slate-600 p-4 rounded-xl text-white outline-none focus:border-blue-500 font-bold text-lg appearance-none"><option value="">-- Select Room --</option></select>
         </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider flex justify-between">
-              Items to Wash
-              <button onclick="addLaundryItemRow()" class="text-blue-400 hover:text-blue-300 flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i> Add Item</button>
-          </label>
+          <label class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wider flex justify-between">Items to Wash <button onclick="addLaundryItemRow()" class="text-blue-400 hover:text-blue-300 flex items-center gap-1"><i data-lucide="plus" class="w-3 h-3"></i> Add Item</button></label>
           <div class="space-y-2" id="laundry-items-container"></div>
         </div>
-
         <div>
           <label class="block text-xs font-bold text-slate-400 mb-1.5 uppercase tracking-wider">Notes (Optional)</label>
           <input type="text" id="laundry-notes" placeholder="e.g. Starch collar, separate whites" class="w-full bg-slate-900 border border-slate-600 p-4 rounded-xl text-white outline-none focus:border-blue-500 text-sm">
         </div>
       </div>
-
-      <!-- Footer (Sticky) -->
       <div class="shrink-0 pt-4 border-t border-slate-700 mt-auto">
-        <div class="flex justify-between items-center mb-4">
-          <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Total</span>
-          <span id="laundry-total" class="text-3xl font-black text-white">₦0</span>
-        </div>
-        <button onclick="submitLaundryOrder()" id="laundry-submit-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2 text-lg">
-          <i data-lucide="check-circle" class="w-6 h-6"></i> Save & Charge to Room
-        </button>
+        <div class="flex justify-between items-center mb-4"><span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Total</span><span id="laundry-total" class="text-3xl font-black text-white">₦0</span></div>
+        <button onclick="submitLaundryOrder()" id="laundry-submit-btn" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2 text-lg"><i data-lucide="check-circle" class="w-6 h-6"></i> Save & Charge to Room</button>
         <p id="laundry-msg" class="mt-3 text-center text-sm font-bold"></p>
       </div>
-      
     </div>
   </div>
 
-  <!-- MODALS (Action, Reservation, ARIT, Cleaning, Orders, Expense, Create Staff) -->
-  <!-- (All previous modals stay exactly the same) -->
+  <!-- ACTION MODAL -->
+  <div id="action-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-end md:items-center justify-center z-[100] p-0 md:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl md:rounded-3xl p-6 shadow-2xl fade-in">
+      <div class="flex justify-between items-center mb-4"><div><h2 class="text-2xl font-black text-gray-900">Room <span id="modal-room-num">---</span></h2><p id="modal-guest-name" class="text-sm font-bold text-blue-600">No Guest</p></div><button onclick="closeActionModal()" class="bg-gray-100 p-2 rounded-full text-gray-500"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <div class="space-y-3 mt-6" id="modal-actions-container"></div>
+    </div>
+  </div>
+
+  <!-- RESERVATION MODAL -->
+  <div id="reservation-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[150] p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl fade-in">
+      <h2 class="text-xl font-bold text-gray-900 mb-1">Reserve Room <span id="res-room-num" class="text-purple-600">---</span></h2>
+      <p class="text-xs text-gray-500 mb-5">Enter guest details for this reservation.</p>
+      <div class="space-y-3">
+        <div><label class="block text-xs font-bold text-gray-600 mb-1">Guest Name</label><input type="text" id="res-guest-name" placeholder="e.g. John Doe" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-xl outline-none focus:border-purple-500"></div>
+        <div><label class="block text-xs font-bold text-gray-600 mb-1">Phone Number</label><input type="text" id="res-guest-phone" placeholder="e.g. 08012345678" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-xl outline-none focus:border-purple-500"></div>
+        <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">Check-In Date</label><input type="date" id="res-checkin" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-xl outline-none focus:border-purple-500"></div>
+            <div><label class="block text-xs font-bold text-gray-600 mb-1">Check-Out Date</label><input type="date" id="res-checkout" class="w-full bg-gray-50 border border-gray-300 p-3 rounded-xl outline-none focus:border-purple-500"></div>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-6">
+        <button onclick="closeReservationModal()" class="w-1/3 bg-gray-100 text-gray-600 font-bold py-3 rounded-xl active:scale-95 transition">Cancel</button>
+        <button onclick="submitReservation()" id="res-submit-btn" class="flex-1 bg-purple-600 text-white font-bold py-3 rounded-xl shadow-lg active:scale-95 transition">Save Reservation</button>
+      </div>
+      <p id="res-error" class="text-red-500 text-xs font-bold text-center mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- ARIT MODAL -->
+  <div id="arit-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center z-[110] p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center fade-in">
+      <div class="bg-blue-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4"><i data-lucide="credit-card" class="w-10 h-10 text-blue-600"></i></div>
+      <h2 id="arit-title" class="text-xl font-bold text-gray-900 mb-2">ARIT Key Encoder</h2>
+      <p id="arit-desc" class="text-sm text-gray-500 mb-6">Place the card on the ARIT machine, then click below to encode.</p>
+      <button onclick="writeCard()" id="write-card-btn" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg shadow-blue-500/30 active:scale-95 transition flex items-center justify-center gap-2"><i data-lucide="wifi" class="w-5 h-5"></i> Activate Card Now</button>
+      <button onclick="closeAritModal()" class="mt-4 text-gray-500 text-sm font-bold hover:text-gray-800">Cancel</button>
+    </div>
+  </div>
+ 
+  <div id="loading-overlay" class="fixed inset-0 bg-white/90 backdrop-blur-md hidden items-center justify-center z-[120] flex-col">
+    <div class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4"></div>
+    <p class="text-blue-900 font-bold animate-pulse">Writing data to ARIT Hardware...</p>
+  </div>
+
+  <!-- CLEANING MODAL FOR HOUSEKEEPING -->
+  <div id="cleaning-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-[100] p-4">
+    <div class="bg-slate-800 w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-700 max-h-[90vh] overflow-y-auto hide-scroll">
+      <div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold text-white">Room <span id="clean-room-num" class="text-emerald-400">---</span></h2><button onclick="closeCleaningModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button></div>
+      <div class="space-y-4">
+        <div><label class="block text-xs font-bold text-slate-400 mb-1">Cleaned By (Staff Name)</label><input type="text" id="clean-staff-name" placeholder="e.g. Blessing" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-xl text-white outline-none focus:border-emerald-500"></div>
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
+          <h3 class="text-sm font-bold text-white mb-3 border-b border-slate-700 pb-1">Facility Status Check</h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between items-center"><span class="text-slate-300">AC</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="toggle-ac" class="sr-only peer"><div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div></label></div>
+            <div class="flex justify-between items-center"><span class="text-slate-300">Fridge</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="toggle-fridge" class="sr-only peer"><div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div></label></div>
+            <div class="flex justify-between items-center"><span class="text-slate-300">Water Heater</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="toggle-heater" class="sr-only peer"><div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div></label></div>
+            <div class="flex justify-between items-center"><span class="text-slate-300">Ceiling Fan</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="toggle-fan" class="sr-only peer"><div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div></label></div>
+            <div class="flex justify-between items-center"><span class="text-slate-300">TV</span><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" id="toggle-tv" class="sr-only peer"><div class="w-9 h-5 bg-slate-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div></label></div>
+          </div>
+        </div>
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
+          <h3 class="text-sm font-bold text-white mb-2 text-red-400">Report Broken Item (Optional)</h3>
+          <textarea id="clean-note" rows="2" placeholder="Describe the fault..." class="w-full bg-slate-800 border border-slate-700 p-2 rounded-lg text-white text-sm outline-none focus:border-red-500 mb-2"></textarea>
+          <div class="flex items-center gap-2">
+            <input type="file" id="clean-photo" accept="image/*" capture="environment" class="hidden">
+            <button onclick="document.getElementById('clean-photo').click()" class="bg-slate-800 border border-slate-600 text-white text-xs font-bold py-2 px-3 rounded-lg flex items-center gap-2"><i data-lucide="camera" class="w-4 h-4"></i> Snap Photo</button>
+            <span id="photo-name" class="text-xs text-slate-400">No photo attached</span>
+          </div>
+        </div>
+        <button onclick="submitCleaning()" id="clean-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-xl shadow-lg transition text-lg mt-2">Complete & Mark Available</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUEST ORDERS MODAL FOR RECEPTIONIST -->
+  <div id="guest-orders-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-[100] p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl border border-gray-200 max-h-[90vh] overflow-y-auto hide-scroll">
+      <div class="flex justify-between items-center mb-6 border-b pb-3"><div><h2 class="text-xl font-bold text-gray-900">Pending Guest Orders</h2><p class="text-xs text-gray-500 mt-1">Manage Minimart & Housekeeping requests here.</p></div><button onclick="closeGuestOrdersModal()" class="bg-gray-100 p-2 rounded-full text-gray-500 hover:text-gray-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <div id="recep-orders-list" class="space-y-4"><p class="text-center text-gray-500 py-6 animate-pulse">Loading orders...</p></div>
+    </div>
+  </div>
 
   <script>
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.log(err))); }
@@ -365,7 +468,7 @@
     }
 
     // ==========================================
-    // LAUNDRY HUB LOGIC (NEW UI)
+    // LAUNDRY HUB LOGIC
     // ==========================================
     function switchLaundryTab(tab) {
         currentLaundryTab = tab;
@@ -387,15 +490,12 @@
     async function loadLaundryStats() {
         const todayStart = new Date(new Date().setHours(0,0,0,0)).toISOString();
         
-        // Urgent (Pending)
         const { count: pending } = await db.from('guest_orders').select('*', { count: 'exact', head: true }).eq('department', 'Laundry').eq('status', 'Pending');
         document.getElementById('stat-urgent').textContent = pending || 0;
 
-        // In Process (Preparing)
         const { count: preparing } = await db.from('guest_orders').select('*', { count: 'exact', head: true }).eq('department', 'Laundry').eq('status', 'Preparing');
         document.getElementById('stat-process').textContent = preparing || 0;
 
-        // Revenue Today
         const { data: orders } = await db.from('guest_orders').select('total_amount').eq('department', 'Laundry').gte('created_at', todayStart);
         let rev = 0;
         if(orders) orders.forEach(o => rev += Number(o.total_amount));
@@ -492,25 +592,10 @@
         
         if (!booking) throw new Error("Guest is not checked in.");
 
-        // 1. Insert into guest_orders
-        await db.from('guest_orders').insert({
-          room_number: room,
-          booking_id: booking.id,
-          department: 'Laundry',
-          items: items,
-          total_amount: total,
-          status: 'Pending',
-          payment_method: 'Charge_to_Room'
-        });
+        await db.from('guest_orders').insert({ room_number: room, booking_id: booking.id, department: 'Laundry', items: items, total_amount: total, status: 'Pending', payment_method: 'Charge_to_Room' });
 
-        // 2. Charge to Folio
         const description = items.map(i => `${i.quantity}x ${i.name}`).join(', ') + (notes ? ` (${notes})` : '');
-        await db.from('folio_charges').insert({
-          booking_id: booking.id,
-          department: 'Laundry',
-          description: description,
-          amount: total
-        });
+        await db.from('folio_charges').insert({ booking_id: booking.id, department: 'Laundry', description: description, amount: total });
 
         msg.textContent = "✅ Saved and charged to Room " + room;
         msg.className = "mt-3 text-center text-sm font-bold text-emerald-400";
@@ -624,7 +709,6 @@
                 </div>
                 ${actionButtonHtml}
             </div>
-
           </div>
         `;
       }).join('');
