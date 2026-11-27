@@ -146,7 +146,22 @@
 
     <!-- ================= HOUSEKEEPING INLINE VIEW ================= -->
     <div id="housekeeping-view" class="hidden p-4 max-w-4xl mx-auto space-y-6 fade-in">
-      <!-- ... (Housekeeping code stays exactly the same) ... -->
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="sparkles" class="w-5 h-5 text-emerald-400"></i> Live Command</h2>
+        <button onclick="loadHousekeepingData()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center gap-2 shadow-md transition"><i data-lucide="refresh-cw" class="w-4 h-4"></i> Refresh</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-4">
+        <a href="maintenance.html" class="bg-slate-800/80 border border-slate-700 p-3 rounded-xl flex items-center justify-center gap-2 text-white font-bold text-sm hover:bg-slate-700 transition active:scale-95"><i data-lucide="wrench" class="w-4 h-4 text-rose-400"></i> Maintenance</a>
+        <a href="internal-chat.html" class="bg-slate-800/80 border border-slate-700 p-3 rounded-xl flex items-center justify-center gap-2 text-white font-bold text-sm hover:bg-slate-700 transition active:scale-95"><i data-lucide="message-square" class="w-4 h-4 text-amber-400"></i> Staff Chat</a>
+      </div>
+      <div>
+        <h3 class="text-[11px] font-bold text-slate-400 mb-3 ml-1 uppercase tracking-wider flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-orange-400"></i> Pending Guest Requests</h3>
+        <div id="hk-requests-list" class="space-y-3"><div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50 text-center"><p class="text-slate-400 text-sm animate-pulse">Scanning for requests...</p></div></div>
+      </div>
+      <div>
+        <h3 class="text-[11px] font-bold text-slate-400 mb-3 ml-1 uppercase tracking-wider flex items-center gap-2"><i data-lucide="bed" class="w-4 h-4 text-indigo-400"></i> Room Status</h3>
+        <div id="hk-rooms-list" class="grid grid-cols-2 md:grid-cols-3 gap-3"><p class="col-span-full text-center text-slate-500 text-sm animate-pulse py-4">Loading rooms...</p></div>
+      </div>
     </div>
 
     <!-- ================= RECEPTIONIST VIEW ================= -->
@@ -213,7 +228,7 @@
   </div>
 
   <!-- MODALS (Action, Reservation, ARIT, Cleaning, Orders, Expense, Create Staff) -->
-  <!-- ... (All previous modals stay exactly the same) ... -->
+  <!-- (All previous modals stay exactly the same) -->
 
   <script>
     if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(err => console.log(err))); }
