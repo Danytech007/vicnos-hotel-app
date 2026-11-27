@@ -53,6 +53,11 @@
         <span class="text-sm text-blue-800">Minimart</span>
         <span class="font-bold text-blue-900" id="minimart-total">₦0</span>
       </div>
+
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-sm text-blue-800">Laundry Service</span>
+        <span class="font-bold text-blue-900" id="laundry-total">₦0</span>
+      </div>
     </div>
 
     <!-- Detailed Charges List -->
@@ -99,6 +104,7 @@
       <p class="flex justify-between"><span>Bar</span> <span id="r-bar-cost">₦0</span></p>
       <p class="flex justify-between"><span>Kitchen</span> <span id="r-kitchen-cost">₦0</span></p>
       <p class="flex justify-between"><span>Minimart</span> <span id="r-minimart-cost">₦0</span></p>
+      <p class="flex justify-between"><span>Laundry</span> <span id="r-laundry-cost">₦0</span></p>
     </div>
 
     <div class="border-t border-dashed border-black my-2"></div>
@@ -136,6 +142,7 @@
     let totalBar = 0;
     let totalKitchen = 0;
     let totalMinimart = 0;
+    let totalLaundry = 0;
     let allCharges = [];
 
     async function loadFolio() {
@@ -182,7 +189,6 @@
 
       allCharges = charges || [];
       
-      // DEBUG ALERT: Let's see exactly what the frontend received
       if (allCharges.length === 0) {
         alert("Folio loaded, but database returned 0 charges for Booking ID: " + activeBookingId);
       }
@@ -190,6 +196,7 @@
       totalBar = 0;
       totalKitchen = 0;
       totalMinimart = 0;
+      totalLaundry = 0;
 
       let chargesHtml = '';
       
@@ -200,7 +207,9 @@
           if (c.department === 'Bar') totalBar += amountNum;
           else if (c.department === 'Kitchen') totalKitchen += amountNum;
           else if (c.department === 'Minimart') totalMinimart += amountNum;
-          
+          else if (c.department === 'Laundry') totalLaundry += amountNum;
+          else totalKitchen += amountNum; // Fallback for other POS charges if any
+
           return `
             <div class="flex justify-between items-center bg-gray-50 p-2 rounded-lg border mb-2">
               <div>
@@ -220,8 +229,9 @@
       document.getElementById('bar-total').textContent = `₦${totalBar.toLocaleString()}`;
       document.getElementById('kitchen-total').textContent = `₦${totalKitchen.toLocaleString()}`;
       document.getElementById('minimart-total').textContent = `₦${totalMinimart.toLocaleString()}`;
+      document.getElementById('laundry-total').textContent = `₦${totalLaundry.toLocaleString()}`;
 
-      currentTotal = totalRoomCost + totalBar + totalKitchen + totalMinimart;
+      currentTotal = totalRoomCost + totalBar + totalKitchen + totalMinimart + totalLaundry;
       document.getElementById('grand-total').textContent = `₦${currentTotal.toLocaleString()}`;
     }
 
@@ -254,6 +264,7 @@
         document.getElementById('r-bar-cost').innerText = '₦' + totalBar.toLocaleString();
         document.getElementById('r-kitchen-cost').innerText = '₦' + totalKitchen.toLocaleString();
         document.getElementById('r-minimart-cost').innerText = '₦' + totalMinimart.toLocaleString();
+        document.getElementById('r-laundry-cost').innerText = '₦' + totalLaundry.toLocaleString();
         
         const rItems = document.getElementById('r-items');
         rItems.innerHTML = '';
