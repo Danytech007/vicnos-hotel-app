@@ -785,11 +785,12 @@
             btn.textContent = "Alarms Enabled ✅";
             btn.className = "bg-emerald-600 text-white text-xs font-bold py-2 px-4 rounded-xl shadow-md transition";
             
-            // 1. Register Service Worker
-            const registration = await navigator.serviceWorker.register('sw.js');
-            
-            // 2. Subscribe to Push
+            // 1. Register Service Worker and wait for it to be ready
             try {
+                await navigator.serviceWorker.register('sw.js');
+                const registration = await navigator.serviceWorker.ready;
+                
+                // 2. Subscribe to Push
                 const subscription = await registration.pushManager.subscribe({
                     userVisibleOnly: true,
                     applicationServerKey: urlBase64ToUint8Array(PUBLIC_VAPID_KEY)
