@@ -1,20 +1,10 @@
-const CACHE_NAME = 'vicnos-v14'; // Bumped to v14 to force cache clear
+const CACHE_NAME = 'vicnos-v15';
 const ASSETS = [
-  'index.html',
-  'dashboard.html',
-  'checkin.html',
-  'checkout.html',
-  'guest-history.html',
-  'guest-login.html',
-  'guest-portal.html',
-  'qr-code.html',
-  'pos.html',
-  'waitress-sales.html',
-  'order-board.html',
-  'bar-orders.html',
-  'manifest.json',
-  'https://cdn.tailwindcss.com',
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+  'index.html', 'dashboard.html', 'checkin.html', 'checkout.html',
+  'guest-history.html', 'guest-login.html', 'guest-portal.html',
+  'qr-code.html', 'pos.html', 'waitress-sales.html', 'order-board.html',
+  'bar-orders.html', 'manifest.json',
+  'https://cdn.tailwindcss.com', 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://unpkg.com/lucide@latest'
 ];
 
@@ -34,12 +24,10 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    caches.match(e.request).then((response) => response || fetch(e.request))
-  );
+  e.respondWith(caches.match(e.request).then((response) => response || fetch(e.request)));
 });
 
-// --- PUSH NOTIFICATION LISTENER FOR LAUNDRY ALARMS ---
+// THIS IS THE MAGIC. It catches the push and vibrates the phone.
 self.addEventListener('push', function(event) {
   if (event.data) {
     const data = event.data.json();
@@ -47,9 +35,9 @@ self.addEventListener('push', function(event) {
       body: data.body,
       icon: 'https://yphhfnbzgexwkzaoiokf.supabase.co/storage/v1/object/public/assets/icon-192.png',
       badge: 'https://yphhfnbzgexwkzaoiokf.supabase.co/storage/v1/object/public/assets/icon-192.png',
-      vibrate: [500, 200, 500, 200, 500, 200, 500], // Long urgent vibration
+      vibrate: [500, 200, 500, 200, 500, 200, 500],
       data: { url: data.url || '/dashboard.html' },
-      requireInteraction: true // Keeps notification on screen until clicked
+      requireInteraction: true
     };
     event.waitUntil(self.registration.showNotification(data.title, options));
   }
